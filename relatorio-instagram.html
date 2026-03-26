@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório Instagram — Dom Barber | Lumina Co.</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --lumina-purple: #9B59B6;
+  --lumina-amber: #F5A623;
+  --lumina-dark: #1A1225;
+  --lumina-deep: #3C2060;
+  --lumina-lilac: #C8A8DC;
+  --client-gold: #C9A84C;
+  --client-dark: #1C1C1C;
+  --bg: #0F0E13;
+  --surface: #1A1825;
+  --surface2: #231F30;
+  --surface3: #2E2A3D;
+  --border: #2E2A3D;
+  --text: #E5E0F0;
+  --text2: #9B93B0;
+  --text3: #6B6280;
+  --green: #22C55E;
+  --green-bg: rgba(34,197,94,0.12);
+  --red: #EF4444;
+  --red-bg: rgba(239,68,68,0.12);
+  --yellow: #EAB308;
+  --yellow-bg: rgba(234,179,8,0.12);
+  --blue: #3B82F6;
+}
+
+body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; -webkit-font-smoothing:antialiased; }
+
+/* TOPBAR */
+.topbar { position:sticky; top:0; z-index:100; background:rgba(26,18,37,0.92); backdrop-filter:blur(20px); border-bottom:1px solid rgba(155,89,182,0.3); padding:12px 32px; display:flex; align-items:center; justify-content:space-between; }
+.topbar-left { display:flex; align-items:center; gap:12px; }
+.topbar-logo { height:55px; }
+.topbar-divider { width:1px; height:18px; background:var(--border); }
+.topbar-client { font-size:0.78em; font-weight:600; color:var(--text2); }
+.topbar-client-logo { height:55px; display:block; }
+.topbar-tag { background:rgba(155,89,182,0.12); color:var(--lumina-lilac); padding:3px 10px; border-radius:12px; font-size:0.72em; font-weight:600; border:1px solid rgba(155,89,182,0.25); }
+
+/* CAPA */
+.cover {
+  background: #1A1225;
+  border-bottom:1px solid rgba(155,89,182,0.2);
+  padding:56px 40px 48px;
+  position:relative;
+  overflow:hidden;
+}
+/* glow roxo suave no canto esquerdo */
+.cover::before {
+  content:'';
+  position:absolute; top:50%; left:-60px;
+  transform:translateY(-50%);
+  width:340px; height:340px;
+  background:radial-gradient(circle, rgba(155,89,182,0.10) 0%, transparent 70%);
+  pointer-events:none;
+}
+.cover-inner { max-width:1100px; margin:0 auto; position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px; }
+.cover-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(155,89,182,0.12); border:1px solid rgba(155,89,182,0.3); border-radius:20px; padding:5px 14px; font-size:0.7em; font-weight:600; color:var(--lumina-lilac); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:20px; }
+.cover-badge-dot { width:6px; height:6px; border-radius:50%; background:var(--lumina-purple); }
+.cover h1 { font-size:2.4em; font-weight:800; letter-spacing:-1px; line-height:1.15; margin-bottom:10px; }
+.cover h1 .accent { color:var(--lumina-amber); }
+.cover-sub { font-size:0.92em; color:var(--text2); margin-bottom:28px; }
+.cover-meta { display:flex; gap:20px; flex-wrap:wrap; margin-bottom:24px; }
+.cover-meta-item { display:flex; align-items:center; gap:7px; font-size:0.78em; color:var(--text3); }
+.cover-meta-item strong { color:var(--text2); font-weight:600; }
+.cover-client-card { display:inline-flex; align-items:center; gap:14px; background:rgba(201,168,76,0.08); border:1px solid rgba(201,168,76,0.2); border-radius:12px; padding:12px 18px; }
+.cover-avatar { width:52px; height:52px; border-radius:10px; background:#1C1C1E; display:flex; align-items:center; justify-content:center; border:1px solid rgba(201,168,76,0.3); overflow:hidden; }
+.cover-avatar img { width:52px; height:52px; object-fit:contain; display:block; }
+.cover-client-name { font-size:0.9em; font-weight:700; }
+.cover-client-handle { font-size:0.75em; color:var(--client-gold); }
+
+/* Logo limpa — fundo idêntico ao da capa (#1A1225), sem efeitos */
+.cover-logo-wrap { text-align:center; display:flex; flex-direction:column; align-items:center; }
+.cover-logo-wrap img { height:170px; display:block; }
+.cover-slogan { font-size:0.74em; color:rgba(200,168,220,0.6); margin-top:10px; font-style:italic; text-align:center; }
+
+/* LAYOUT */
+.container { max-width:1100px; margin:0 auto; padding:0 24px; }
+.section { margin:40px 0; opacity:0; transform:translateY(20px); transition:all 0.6s ease; }
+.section.visible { opacity:1; transform:translateY(0); }
+.section-title { font-size:1.05em; font-weight:700; margin-bottom:18px; display:flex; align-items:center; gap:10px; }
+.section-title::before { content:''; width:4px; height:18px; background:var(--lumina-purple); border-radius:4px; }
+.section-title.gold::before { background:var(--client-gold); }
+
+/* KPIs */
+.kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.kpi { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; transition:border-color 0.3s; }
+.kpi:hover { border-color:rgba(155,89,182,0.4); }
+.kpi-accent { border-top:3px solid var(--client-gold); }
+.kpi-label { font-size:0.66em; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--text3); margin-bottom:8px; }
+.kpi-value { font-size:1.8em; font-weight:800; letter-spacing:-1px; }
+.kpi-value .unit { font-size:0.44em; font-weight:600; color:var(--text2); }
+.kpi-sub { font-size:0.73em; color:var(--text3); margin-top:4px; }
+.kpi-var { display:inline-flex; align-items:center; gap:4px; font-size:0.72em; font-weight:600; padding:2px 8px; border-radius:6px; margin-top:7px; }
+.kpi-var.up { color:var(--green); background:rgba(34,197,94,0.10); }
+.kpi-var.down { color:var(--red); background:rgba(239,68,68,0.10); }
+.kpi-var.neutral { color:var(--text3); background:var(--surface2); }
+
+/* CARDS */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; transition:border-color 0.3s; }
+.card:hover { border-color:rgba(155,89,182,0.3); }
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+/* TABS */
+.tabs { display:inline-flex; gap:4px; background:var(--surface); border-radius:8px; padding:3px; border:1px solid var(--border); margin-bottom:18px; }
+.tab { padding:6px 15px; border-radius:6px; font-size:0.77em; font-weight:600; color:var(--text3); cursor:pointer; border:none; background:none; transition:all 0.2s; }
+.tab.active { background:var(--lumina-purple); color:#fff; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* TABLE */
+.content-table { width:100%; border-collapse:collapse; }
+.content-table th { font-size:0.66em; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--text3); text-align:left; padding:12px 16px; border-bottom:1px solid var(--border); }
+.content-table td { padding:13px 16px; border-bottom:1px solid var(--border); font-size:0.84em; }
+.content-table tr:last-child td { border-bottom:none; }
+.content-table tr:hover { background:var(--surface2); }
+.rank-num { display:inline-flex; align-items:center; justify-content:center; width:27px; height:27px; border-radius:7px; font-size:0.76em; font-weight:700; }
+.rank-1 { background:linear-gradient(135deg,#F59E0B,#D97706); color:#fff; }
+.rank-2 { background:linear-gradient(135deg,#9CA3AF,#6B7280); color:#fff; }
+.rank-3 { background:linear-gradient(135deg,#CD7F32,#A0522D); color:#fff; }
+.rank-default { background:var(--surface2); color:var(--text2); }
+.post-format { font-size:0.7em; font-weight:600; padding:3px 9px; border-radius:10px; text-transform:uppercase; }
+.format-story { background:rgba(155,89,182,0.15); color:#C084FC; }
+.format-post { background:rgba(59,130,246,0.15); color:#60A5FA; }
+.post-views { font-weight:700; color:var(--text); text-align:right; padding-right:20px; }
+
+/* INSIGHTS */
+.lumina-header { background:#1A1225; border-left:3px solid var(--lumina-purple); border-radius:0 8px 8px 0; padding:12px 18px; margin-bottom:18px; display:flex; align-items:center; gap:14px; }
+.lumina-header img { height:60px; display:block; }
+.lh-label { font-size:0.68em; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--lumina-purple); }
+.lh-title { font-size:0.88em; font-weight:600; }
+
+.insight-item { background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-bottom:10px; overflow:hidden; transition:border-color 0.3s; }
+.insight-item.open { border-color:rgba(155,89,182,0.4); }
+.insight-header { display:flex; align-items:center; justify-content:space-between; padding:15px 20px; cursor:pointer; }
+.insight-header .left { display:flex; align-items:center; gap:10px; }
+.insight-header h3 { font-size:0.86em; font-weight:600; }
+.insight-body { max-height:0; overflow:hidden; transition:max-height 0.4s ease; }
+.insight-item.open .insight-body { max-height:400px; }
+.insight-content { padding:14px 20px 18px; font-size:0.84em; color:var(--text2); line-height:1.75; border-top:1px solid var(--border); }
+.arrow { transition:transform 0.3s; color:var(--text3); flex-shrink:0; }
+.insight-item.open .arrow { transform:rotate(180deg); }
+
+.badge { font-size:0.64em; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap; }
+.badge-positive { background:var(--green-bg); color:var(--green); }
+.badge-critical { background:var(--red-bg); color:var(--red); }
+.badge-warning { background:var(--yellow-bg); color:var(--yellow); }
+.badge-info { background:rgba(59,130,246,0.12); color:var(--blue); }
+
+.highlight { color:var(--lumina-amber); font-weight:600; }
+.metric-inline { color:var(--text); font-weight:700; background:var(--surface2); padding:1px 7px; border-radius:4px; font-size:0.93em; }
+
+/* RECOMENDAÇÕES */
+.rec-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.rec-card { display:flex; gap:14px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; transition:border-color 0.3s; }
+.rec-card:hover { border-color:rgba(155,89,182,0.35); }
+.rec-num { width:33px; height:33px; min-width:33px; display:flex; align-items:center; justify-content:center; background:rgba(155,89,182,0.12); color:var(--lumina-purple); font-weight:800; border-radius:9px; border:1px solid rgba(155,89,182,0.2); font-size:0.9em; }
+.rec-card h4 { font-size:0.86em; font-weight:700; margin-bottom:5px; }
+.rec-card p { font-size:0.79em; color:var(--text2); line-height:1.65; }
+
+/* HEATMAP */
+.horario-grid { display:grid; grid-template-columns:40px repeat(8,1fr); gap:3px; font-size:0.7em; }
+.horario-label { padding:8px 4px; color:var(--text3); font-weight:600; display:flex; align-items:center; }
+.horario-cell { padding:9px 3px; text-align:center; border-radius:5px; font-weight:600; font-size:0.8em; color:var(--text); }
+.horario-header-cell { padding:7px 3px; text-align:center; color:var(--text3); font-weight:600; font-size:0.76em; }
+
+/* PÚBLICO */
+.publico-grid { display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:16px; }
+.publico-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; }
+.publico-card-title { font-size:0.7em; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--text3); margin-bottom:18px; }
+.faixa-item { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.faixa-label { font-size:0.76em; color:var(--text2); width:38px; flex-shrink:0; }
+.faixa-bar-wrap { flex:1; background:var(--surface2); border-radius:4px; height:8px; overflow:hidden; }
+.faixa-bar { height:8px; border-radius:4px; background:var(--lumina-purple); transition:width 1s ease; }
+.faixa-bar.destaque { background:var(--lumina-amber); }
+.faixa-pct { font-size:0.74em; font-weight:700; color:var(--text); width:36px; text-align:right; flex-shrink:0; }
+.cidade-item { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+.cidade-item:last-child { border-bottom:none; }
+.cidade-pos { width:24px; height:24px; border-radius:7px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:0.72em; font-weight:700; color:var(--text3); flex-shrink:0; }
+.cidade-pos.top1 { background:rgba(245,166,35,0.15); color:var(--lumina-amber); }
+.cidade-pos.top2 { background:rgba(155,89,182,0.15); color:var(--lumina-purple); }
+.cidade-pos.top3 { background:rgba(155,89,182,0.10); color:var(--lumina-lilac); }
+.cidade-nome { font-size:0.84em; color:var(--text); flex:1; }
+.cidade-pct { font-size:0.82em; font-weight:700; color:var(--lumina-amber); }
+.publico-analise { background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--lumina-amber); border-radius:0 12px 12px 0; padding:18px 22px; margin-top:14px; font-size:0.86em; color:var(--text2); line-height:1.75; }
+
+/* DISCOVERY */
+.disc-stat { display:flex; justify-content:space-between; align-items:center; padding:11px 14px; background:var(--surface2); border-radius:9px; margin-bottom:8px; }
+
+/* RESUMO EXECUTIVO */
+.resumo { background:linear-gradient(135deg, rgba(155,89,182,0.08) 0%, rgba(245,166,35,0.05) 100%); border:1px solid rgba(155,89,182,0.2); border-radius:14px; padding:28px 32px; margin-bottom:0; position:relative; overflow:hidden; }
+.resumo::before { content:''; position:absolute; top:-40px; right:-40px; width:180px; height:180px; background:radial-gradient(circle, rgba(245,166,35,0.08) 0%, transparent 70%); pointer-events:none; }
+.resumo-label { font-size:0.66em; font-weight:700; text-transform:uppercase; letter-spacing:0.9px; color:var(--lumina-purple); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+.resumo-label::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--lumina-amber); }
+.resumo-text { font-size:1.05em; color:var(--text); line-height:1.8; }
+.resumo-text .num { color:var(--lumina-amber); font-weight:700; }
+.resumo-text .dest { color:var(--lumina-lilac); font-weight:600; }
+
+/* FOOTER */
+.footer { background:#1A1225; border-top:1px solid rgba(155,89,182,0.15); padding:40px 0 28px; margin-top:60px; text-align:center; }
+.footer img { height:90px; display:block; margin:0 auto 10px; }
+.footer-info { font-size:0.76em; color:var(--text3); }
+.footer-info strong { color:var(--lumina-lilac); }
+.footer-slogan { font-size:0.72em; color:rgba(200,168,220,0.55); margin-top:4px; font-style:italic; }
+
+@media (max-width:900px) { .kpi-row{grid-template-columns:repeat(2,1fr);} .grid-2,.rec-grid{grid-template-columns:1fr;} .cover h1{font-size:1.8em;} }
+@media (max-width:600px) { .kpi-row{grid-template-columns:1fr;} .cover{padding:32px 18px;} .container{padding:0 14px;} .topbar{padding:10px 16px;} }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <img src="logo-lumina.png" alt="Lumina Co." class="topbar-logo">
+    <div class="topbar-divider"></div>
+    <img src="logo-dom-barber.svg" alt="Dom Barber" class="topbar-client-logo">
+    <span class="topbar-client">Relatório Mensal · Dom Barber</span>
+  </div>
+  <span class="topbar-tag">Últimos 30 dias · Março 2026</span>
+</div>
+
+<!-- CAPA -->
+<div class="cover">
+  <div class="cover-inner">
+    <div>
+      <div class="cover-badge"><div class="cover-badge-dot"></div>Relatório de Performance · Instagram</div>
+      <h1>Análise de <span class="accent">resultados</span><br>Março 2026</h1>
+      <p class="cover-sub">Performance do Instagram nos últimos 30 dias</p>
+      <div class="cover-meta">
+        <div class="cover-meta-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <strong>Período:</strong> Fev 23 – Mar 24, 2026
+        </div>
+        <div class="cover-meta-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+          <strong>Barueri / Itapevi, SP</strong>
+        </div>
+      </div>
+      <div class="cover-client-card">
+        <div class="cover-avatar"><img src="logo-dom-barber.svg" alt="Dom Barber"></div>
+        <div>
+          <div class="cover-client-name">Dom Barber</div>
+          <div class="cover-client-handle">@dombarber · Barbearia Masculina</div>
+        </div>
+      </div>
+    </div>
+    <div class="cover-logo-wrap">
+      <img src="logo-lumina.png" alt="Lumina Co.">
+      <div class="cover-slogan">A gente acende o que você já tem.</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- RESUMO EXECUTIVO -->
+<div class="section" id="resumo">
+  <div class="resumo">
+    <div class="resumo-label">Resumo do mês</div>
+    <div class="resumo-text">
+      Março foi o melhor mês do trimestre para o <span class="dest">@dombarber</span>. As visualizações chegaram a <span class="num">7.592</span> — um crescimento de <span class="num">+1.240 em relação a fevereiro</span> (+19,5%). O alcance também evoluiu: <span class="num">775 contas atingidas</span>, ante 620 no mês anterior (<span class="num">+25%</span>). A base de seguidores cresceu para <span class="num">1.244</span> (+24 novos) e as visitas ao perfil subiram de 98 para <span class="num">122</span> (+24,4%).
+      O conteúdo de maior destaque foi o post com <span class="dest">@pedro_br_oliveira</span>, liderando com <span class="num">402 visualizações</span>. O engajamento também melhorou: a taxa passou de 0,91% para <span class="num">1,01%</span> (+0,10pp), reflexo de um público mais ativo. Stories seguem como o canal dominante com <span class="num">98,7%</span> do alcance — a tendência de crescimento é clara, e o próximo passo é levar essa evolução também para o feed e os Reels.
+    </div>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="section" id="kpis">
+  <div class="section-title gold">Visão geral do período</div>
+  <div class="kpi-row">
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Visualizações</div>
+      <div class="kpi-value"><span class="counter" data-target="7592">0</span></div>
+      <div><span class="kpi-var up">↑ +1.240 vs fev</span></div>
+      <div class="kpi-sub">79,7% de seguidores</div>
+    </div>
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Pessoas que viram você</div>
+      <div class="kpi-value"><span class="counter" data-target="775">0</span></div>
+      <div><span class="kpi-var up">↑ +155 vs fev</span></div>
+      <div class="kpi-sub">20,3% não seguidores</div>
+    </div>
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Quem interagiu</div>
+      <div class="kpi-value"><span class="counter" data-target="77">0</span></div>
+      <div><span class="kpi-var up">↑ +19 vs fev</span></div>
+      <div class="kpi-sub">Taxa: 1,01% das views</div>
+    </div>
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Total seguidores</div>
+      <div class="kpi-value"><span class="counter" data-target="1244">0</span></div>
+      <div><span class="kpi-var up">↑ +24 vs fev</span></div>
+      <div class="kpi-sub">Base atual da conta</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Visitaram seu perfil</div>
+      <div class="kpi-value"><span class="counter" data-target="122">0</span></div>
+      <div><span class="kpi-var up">↑ +24 vs fev</span></div>
+      <div class="kpi-sub">Atividade no período</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Taxa de engajamento</div>
+      <div class="kpi-value">1,01<span class="unit">%</span></div>
+      <div><span class="kpi-var up">↑ +0,10pp vs fev</span></div>
+      <div class="kpi-sub">Interações / Views</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Visualizações por seguidor</div>
+      <div class="kpi-value">6,1<span class="unit">×</span></div>
+      <div><span class="kpi-var up">✓ dentro do esperado</span></div>
+      <div><span class="kpi-var neutral">— sem dado anterior</span></div>
+      <div style="font-size:0.68em;color:var(--text3);margin-top:6px;">Média saudável: 4–8×</div>
+      <div class="kpi-sub">7.592 ÷ 1.244 seg.</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Visitaram após ver</div>
+      <div class="kpi-value">15,7<span class="unit">%</span></div>
+      <div><span class="kpi-var neutral">— sem dado anterior</span></div>
+      <div class="kpi-sub">Visitas / Alcance</div>
+    </div>
+  </div>
+</div>
+
+<!-- EVOLUÇÃO MENSAL -->
+<div class="section" id="evolucao">
+  <div class="section-title gold">Evolução mensal</div>
+  <div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+      <p style="font-size:0.8em; color:var(--text2); font-weight:600;">Últimos 3 meses — Janeiro a Março 2026</p>
+      <div style="display:flex; gap:16px; flex-wrap:wrap;">
+        <span style="display:flex; align-items:center; gap:6px; font-size:0.75em; color:var(--text2);"><span style="width:12px;height:3px;border-radius:2px;background:#9B59B6;display:inline-block;"></span>Visualizações</span>
+        <span style="display:flex; align-items:center; gap:6px; font-size:0.75em; color:var(--text2);"><span style="width:12px;height:3px;border-radius:2px;background:#F5A623;display:inline-block;"></span>Alcance</span>
+        <span style="display:flex; align-items:center; gap:6px; font-size:0.75em; color:var(--text2);"><span style="width:12px;height:3px;border-radius:2px;background:#C8A8DC;display:inline-block;"></span>Seguidores</span>
+      </div>
+    </div>
+    <div style="max-height:280px;"><canvas id="chartEvolucao"></canvas></div>
+  </div>
+</div>
+
+<!-- DISTRIBUIÇÃO POR FORMATO -->
+<div class="section" id="formato">
+  <div class="section-title gold">Distribuição por formato</div>
+  <div class="grid-2">
+    <div class="card">
+      <p style="font-size:0.78em;color:var(--text2);margin-bottom:14px;font-weight:600;">Visualizações por formato</p>
+      <div style="max-height:250px;"><canvas id="chartViewsFormat"></canvas></div>
+    </div>
+    <div class="card">
+      <p style="font-size:0.78em;color:var(--text2);margin-bottom:14px;font-weight:600;">Interações por formato</p>
+      <div style="max-height:250px;"><canvas id="chartInterFormat"></canvas></div>
+    </div>
+  </div>
+  <!-- ANÁLISE DE FORMATO — personalizar por cliente -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--client-gold);border-radius:0 12px 12px 0;padding:18px 22px;margin-top:14px;font-size:0.86em;color:var(--text2);line-height:1.75;">
+    Os Stories estão sustentando quase toda a presença da barbearia no Instagram — o que é um bom sinal de consistência. Só que Stories chegam pra quem já segue, e Posts e Reels são os que aparecem pra gente nova. A gente vai equilibrar isso em abril: mais conteúdo de feed e os primeiros Reels de transformação pra ampliar o alcance.
+  </div>
+</div>
+
+<!-- DESCOBERTA -->
+<div class="section" id="descoberta">
+  <div class="section-title gold">Quem está te vendo?</div>
+  <div class="grid-2">
+    <div class="card">
+      <p style="font-size:0.78em;color:var(--text2);margin-bottom:14px;font-weight:600;">Visualizações</p>
+      <div style="display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;">
+        <div style="max-height:150px;"><canvas id="chartDiscViews"></canvas></div>
+        <div>
+          <div class="disc-stat"><span style="font-size:0.83em;color:var(--text2);">Seguidores</span><span style="font-weight:700;color:var(--lumina-purple);">79,7%</span></div>
+          <div class="disc-stat"><span style="font-size:0.83em;color:var(--text2);">Não seguidores</span><span style="font-weight:700;color:var(--lumina-amber);">20,3%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <p style="font-size:0.78em;color:var(--text2);margin-bottom:14px;font-weight:600;">Interações</p>
+      <div style="display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;">
+        <div style="max-height:150px;"><canvas id="chartDiscInter"></canvas></div>
+        <div>
+          <div class="disc-stat"><span style="font-size:0.83em;color:var(--text2);">Seguidores</span><span style="font-weight:700;color:var(--lumina-purple);">96,1%</span></div>
+          <div class="disc-stat"><span style="font-size:0.83em;color:var(--text2);">Não seguidores</span><span style="font-weight:700;color:var(--lumina-amber);">3,9%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOP CONTEÚDOS -->
+<div class="section" id="top">
+  <div class="section-title gold">Top conteúdos por visualizações</div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table class="content-table">
+      <thead><tr><th style="width:50px">#</th><th>Conteúdo</th><th>Formato</th><th style="text-align:right;padding-right:20px;">Views</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rank-num rank-1">1</span></td><td>Post com @pedro_br_oliveira</td><td><span class="post-format format-story">Story</span></td><td class="post-views">402</td></tr>
+        <tr><td><span class="rank-num rank-2">2</span></td><td>"Muito bom dividir a vida com você"</td><td><span class="post-format format-post">Post</span></td><td class="post-views">355</td></tr>
+        <tr><td><span class="rank-num rank-3">3</span></td><td>"Feliz nosso dia amor, amo muito você"</td><td><span class="post-format format-post">Post</span></td><td class="post-views">348</td></tr>
+        <tr><td><span class="rank-num rank-default">4</span></td><td>Foto em evento — bastidores</td><td><span class="post-format format-post">Post</span></td><td class="post-views">293</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PÚBLICO -->
+<div class="section" id="publico">
+  <div class="section-title gold">Conheça seu público</div>
+  <div class="publico-grid">
+
+    <!-- Card Gênero -->
+    <div class="publico-card">
+      <div class="publico-card-title">Gênero</div>
+      <div style="max-height:180px; margin-bottom:16px;"><canvas id="chartGenero"></canvas></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--surface2); border-radius:8px;">
+          <span style="font-size:0.82em; color:var(--text2);">👨 Homens</span>
+          <span style="font-weight:700; color:var(--lumina-amber);">40,3%</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--surface2); border-radius:8px;">
+          <span style="font-size:0.82em; color:var(--text2);">👩 Mulheres</span>
+          <span style="font-weight:700; color:var(--lumina-purple);">59,7%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Faixa etária -->
+    <div class="publico-card">
+      <div class="publico-card-title">Faixa etária</div>
+      <div class="faixa-item">
+        <span class="faixa-label">13–17</span>
+        <div class="faixa-bar-wrap"><div class="faixa-bar" style="width:0%" data-width="0.2%"></div></div>
+        <span class="faixa-pct">0,1%</span>
+      </div>
+      <div class="faixa-item">
+        <span class="faixa-label">18–24</span>
+        <div class="faixa-bar-wrap"><div class="faixa-bar" style="width:0%" data-width="24.1%"></div></div>
+        <span class="faixa-pct">10,2%</span>
+      </div>
+      <div class="faixa-item">
+        <span class="faixa-label">25–34</span>
+        <div class="faixa-bar-wrap"><div class="faixa-bar destaque" style="width:0%" data-width="100%"></div></div>
+        <span class="faixa-pct" style="color:var(--lumina-amber);">42,3%</span>
+      </div>
+      <div class="faixa-item">
+        <span class="faixa-label">35–44</span>
+        <div class="faixa-bar-wrap"><div class="faixa-bar" style="width:0%" data-width="60.5%"></div></div>
+        <span class="faixa-pct">25,6%</span>
+      </div>
+      <div class="faixa-item">
+        <span class="faixa-label">45–54</span>
+        <div class="faixa-bar-wrap"><div class="faixa-bar" style="width:0%" data-width="33.1%"></div></div>
+        <span class="faixa-pct">14,0%</span>
+      </div>
+      <div class="faixa-item">
+        <span class="faixa-label">55–64</span>
+        <div class="faixa-bar-wrap"><div class="faixa-bar" style="width:0%" data-width="14.9%"></div></div>
+        <span class="faixa-pct">6,3%</span>
+      </div>
+      <div class="faixa-item">
+        <span class="faixa-label">65+</span>
+        <div class="faixa-bar-wrap"><div class="faixa-bar" style="width:0%" data-width="3.5%"></div></div>
+        <span class="faixa-pct">1,5%</span>
+      </div>
+    </div>
+
+    <!-- Card Cidades -->
+    <div class="publico-card">
+      <div class="publico-card-title">Principais cidades</div>
+      <div class="cidade-item">
+        <div class="cidade-pos top1">1º</div>
+        <span class="cidade-nome">São Paulo</span>
+        <span class="cidade-pct">11,8%</span>
+      </div>
+      <div class="cidade-item">
+        <div class="cidade-pos top2">2º</div>
+        <span class="cidade-nome">Rio de Janeiro</span>
+        <span class="cidade-pct">7,6%</span>
+      </div>
+      <div class="cidade-item">
+        <div class="cidade-pos top3">3º</div>
+        <span class="cidade-nome">Barueri</span>
+        <span class="cidade-pct">6,0%</span>
+      </div>
+      <div class="cidade-item">
+        <div class="cidade-pos">4º</div>
+        <span class="cidade-nome">Osasco</span>
+        <span class="cidade-pct">3,8%</span>
+      </div>
+      <div class="cidade-item">
+        <div class="cidade-pos">5º</div>
+        <span class="cidade-nome">Rio das Ostras</span>
+        <span class="cidade-pct">2,9%</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Análise de público — tom Lumina -->
+  <div class="publico-analise">
+    A maioria do seu público é formada por <strong style="color:var(--text);">mulheres entre 25 e 34 anos</strong> (42,3%), concentradas em <strong style="color:var(--text);">São Paulo e Barueri</strong> — exatamente a região de atuação da barbearia. Isso indica que o perfil atrai olhares femininos, provavelmente parceiras e familiares que buscam indicação de barbearia para os homens da sua vida. Vale explorar esse comportamento: conteúdo voltado para "presente de dia dos pais", "indica pro seu namorado" ou "antes e depois que a namorada aprovou" pode engajar esse público e gerar indicações reais.
+  </div>
+</div>
+
+<!-- HORÁRIOS -->
+<div class="section" id="horarios">
+  <div class="section-title gold">Horários mais ativos dos seguidores</div>
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" data-tab="h-grafico">Gráfico</button>
+      <button class="tab" data-tab="h-heatmap">Heatmap semanal</button>
+    </div>
+    <div class="tab-content active" id="h-grafico">
+      <div style="max-height:270px;"><canvas id="chartHorarios"></canvas></div>
+      <p style="text-align:center;margin-top:12px;font-size:0.78em;color:var(--text2);">Pico: <strong style="color:var(--lumina-amber);">15h</strong> — Janela ideal: <strong style="color:var(--text);">11h–15h</strong></p>
+    </div>
+    <div class="tab-content" id="h-heatmap">
+      <div class="horario-grid">
+        <div></div>
+        <div class="horario-header-cell">0h</div><div class="horario-header-cell">3h</div><div class="horario-header-cell">6h</div>
+        <div class="horario-header-cell">9h</div><div class="horario-header-cell">12h</div><div class="horario-header-cell">15h</div>
+        <div class="horario-header-cell">18h</div><div class="horario-header-cell">21h</div>
+        <div class="horario-label">Seg</div>
+        <div class="horario-cell" style="background:rgba(155,89,182,0.22)">200</div><div class="horario-cell" style="background:rgba(155,89,182,0.48)">362</div><div class="horario-cell" style="background:rgba(155,89,182,0.62)">411</div><div class="horario-cell" style="background:rgba(155,89,182,0.58)">395</div><div class="horario-cell" style="background:rgba(155,89,182,0.70)">423</div><div class="horario-cell" style="background:rgba(155,89,182,0.82)">425</div><div class="horario-cell" style="background:rgba(155,89,182,0.32)">242</div><div class="horario-cell" style="background:rgba(155,89,182,0.09)">71</div>
+        <div class="horario-label">Ter</div>
+        <div class="horario-cell" style="background:rgba(155,89,182,0.24)">202</div><div class="horario-cell" style="background:rgba(155,89,182,0.46)">357</div><div class="horario-cell" style="background:rgba(155,89,182,0.60)">401</div><div class="horario-cell" style="background:rgba(155,89,182,0.57)">393</div><div class="horario-cell" style="background:rgba(155,89,182,0.66)">412</div><div class="horario-cell" style="background:rgba(155,89,182,0.84)">429</div><div class="horario-cell" style="background:rgba(155,89,182,0.34)">249</div><div class="horario-cell" style="background:rgba(155,89,182,0.08)">64</div>
+        <div class="horario-label">Qua</div>
+        <div class="horario-cell" style="background:rgba(155,89,182,0.22)">196</div><div class="horario-cell" style="background:rgba(155,89,182,0.47)">359</div><div class="horario-cell" style="background:rgba(155,89,182,0.60)">401</div><div class="horario-cell" style="background:rgba(155,89,182,0.57)">392</div><div class="horario-cell" style="background:rgba(155,89,182,0.70)">424</div><div class="horario-cell" style="background:rgba(155,89,182,0.84)">429</div><div class="horario-cell" style="background:rgba(155,89,182,0.33)">248</div><div class="horario-cell" style="background:rgba(155,89,182,0.10)">73</div>
+        <div class="horario-label">Qui</div>
+        <div class="horario-cell" style="background:rgba(155,89,182,0.21)">193</div><div class="horario-cell" style="background:rgba(155,89,182,0.47)">360</div><div class="horario-cell" style="background:rgba(155,89,182,0.60)">401</div><div class="horario-cell" style="background:rgba(155,89,182,0.56)">390</div><div class="horario-cell" style="background:rgba(155,89,182,0.68)">418</div><div class="horario-cell" style="background:rgba(155,89,182,0.84)">429</div><div class="horario-cell" style="background:rgba(155,89,182,0.33)">247</div><div class="horario-cell" style="background:rgba(155,89,182,0.10)">72</div>
+        <div class="horario-label">Sex</div>
+        <div class="horario-cell" style="background:rgba(155,89,182,0.22)">194</div><div class="horario-cell" style="background:rgba(155,89,182,0.47)">360</div><div class="horario-cell" style="background:rgba(155,89,182,0.62)">405</div><div class="horario-cell" style="background:rgba(155,89,182,0.61)">404</div><div class="horario-cell" style="background:rgba(155,89,182,0.68)">417</div><div class="horario-cell" style="background:rgba(155,89,182,0.76)">419</div><div class="horario-cell" style="background:rgba(155,89,182,0.40)">272</div><div class="horario-cell" style="background:rgba(155,89,182,0.13)">90</div>
+        <div class="horario-label">Sáb</div>
+        <div class="horario-cell" style="background:rgba(155,89,182,0.16)">144</div><div class="horario-cell" style="background:rgba(155,89,182,0.40)">326</div><div class="horario-cell" style="background:rgba(155,89,182,0.59)">399</div><div class="horario-cell" style="background:rgba(155,89,182,0.60)">403</div><div class="horario-cell" style="background:rgba(155,89,182,0.65)">407</div><div class="horario-cell" style="background:rgba(155,89,182,0.67)">409</div><div class="horario-cell" style="background:rgba(155,89,182,0.40)">273</div><div class="horario-cell" style="background:rgba(155,89,182,0.15)">102</div>
+        <div class="horario-label">Dom</div>
+        <div class="horario-cell" style="background:rgba(155,89,182,0.14)">126</div><div class="horario-cell" style="background:rgba(155,89,182,0.36)">303</div><div class="horario-cell" style="background:rgba(155,89,182,0.62)">406</div><div class="horario-cell" style="background:rgba(155,89,182,0.64)">414</div><div class="horario-cell" style="background:rgba(155,89,182,0.68)">417</div><div class="horario-cell" style="background:rgba(155,89,182,0.66)">413</div><div class="horario-cell" style="background:rgba(155,89,182,0.33)">248</div><div class="horario-cell" style="background:rgba(155,89,182,0.08)">66</div>
+      </div>
+      <p style="text-align:center;margin-top:12px;font-size:0.76em;color:var(--text2);">Quanto mais roxo, mais seguidores online. <strong style="color:var(--lumina-amber);">Pico: 12h–15h (Seg a Sex)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- INSIGHTS — LUMINA -->
+<div class="section" id="insights">
+  <div class="lumina-header">
+    <img src="logo-lumina.png" alt="Lumina">
+    <div><div class="lh-label">Análise estratégica · Lumina Co.</div><div class="lh-title">Insights baseados nos dados do período</div></div>
+  </div>
+
+  <div class="insight-item open">
+    <div class="insight-header" onclick="toggleInsight(this)">
+      <div class="left"><span class="badge badge-critical">atenção</span><h3>Stories indo bem — agora é hora de crescer com Reels e Posts também</h3></div>
+      <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="insight-body"><div class="insight-content">
+      Das <span class="metric-inline">7.592 visualizações</span> do período, <span class="highlight">98,7% vieram dos Stories</span> — Posts ficaram com 1,2% e Reels com 0,1%. Stories chegam só pra quem já segue — eles mantêm o relacionamento, mas não trazem gente nova. Para uma barbearia que quer aumentar a clientela, o equilíbrio é essencial — Stories mantêm o relacionamento com quem já conhece, mas são os Reels e Posts que trazem gente nova pela aba Explorar.
+    </div></div>
+  </div>
+
+  <div class="insight-item">
+    <div class="insight-header" onclick="toggleInsight(this)">
+      <div class="left"><span class="badge badge-warning">oportunidade</span><h3>20,3% do público ainda não te segue — oportunidade real de crescer</h3></div>
+      <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="insight-body"><div class="insight-content">
+      De <span class="metric-inline">775 contas alcançadas</span>, 20,3% são pessoas que ainda não seguem o perfil. O conteúdo está chegando em potenciais novos clientes, mas apenas <span class="highlight">3,9% dessas pessoas interagem</span>. Publicar conteúdo de feed voltado para quem não conhece a barbearia — antes/depois de cortes, diferenciais do serviço, depoimentos de clientes — pode transformar esse alcance em agendamentos reais.
+    </div></div>
+  </div>
+
+  <div class="insight-item">
+    <div class="insight-header" onclick="toggleInsight(this)">
+      <div class="left"><span class="badge badge-positive">positivo</span><h3>15,7% de quem te vê visita o perfil — acima da média do setor</h3></div>
+      <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="insight-body"><div class="insight-content">
+      Das 775 contas alcançadas, <span class="metric-inline">122 visitaram o perfil</span> — taxa de <span class="highlight">15,7%</span>, acima da média do setor (5–10%). Quando alguém encontra o conteúdo, quer saber mais. O próximo passo: garantir que a bio tenha link de agendamento, destaques mostrem o trabalho e o feed transmita profissionalismo — para transformar visita em follow ou agendamento direto.
+    </div></div>
+  </div>
+
+  <div class="insight-item">
+    <div class="insight-header" onclick="toggleInsight(this)">
+      <div class="left"><span class="badge badge-warning">oportunidade</span><h3>Engajamento tem espaço pra crescer — e a gente já sabe como</h3></div>
+      <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="insight-body"><div class="insight-content">
+      A taxa está em <span class="metric-inline">1,01%</span> (77 interações / 7.592 views). Para barbearias com ~1.200 seguidores, o ideal fica entre 3–6%. A taxa baixa é explicada pela concentração em Stories — que gera menos curtidas e comentários contáveis. Com posts de feed e Reels mostrando transformações de corte, o engajamento tende a subir, pois esse conteúdo convida à interação naturalmente.
+    </div></div>
+  </div>
+
+  <div class="insight-item">
+    <div class="insight-header" onclick="toggleInsight(this)">
+      <div class="left"><span class="badge badge-info">padrão</span><h3>Horário ideal identificado: postar entre 11h e 12h pra alcançar mais gente</h3></div>
+      <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="insight-body"><div class="insight-content">
+      O pico de seguidores online é sempre entre <span class="highlight">12h e 15h</span>, todos os dias. A média das 15h alcança <span class="metric-inline">~426 pessoas</span> online. Publicar entre 11h–12h é ideal — dá tempo ao algoritmo para distribuir o conteúdo antes do pico. Para a barbearia, esse horário é ainda mais estratégico: é quando o cliente pensa em se cuidar e tem tempo para agendar o corte.
+    </div></div>
+  </div>
+</div>
+
+<!-- RECOMENDAÇÕES — LUMINA -->
+<div class="section" id="recomendacoes">
+  <div class="lumina-header" style="margin-bottom:18px;">
+    <img src="logo-lumina.png" alt="Lumina">
+    <div><div class="lh-label">Recomendações · Lumina Co.</div><div class="lh-title">Nossa estratégia pro próximo mês</div></div>
+  </div>
+  <div class="rec-grid">
+    <div class="rec-card"><div class="rec-num">1</div><div><h4>Reels de transformação — nosso foco em abril</h4><p>Com 0,1% das views, Reels estão zerados. Vídeos de transformação têm o maior alcance orgânico para barbearias — o algoritmo distribui para não seguidores e geram salvamentos e compartilhamentos.</p></div></div>
+    <div class="rec-card"><div class="rec-num">2</div><div><h4>Feed mais ativo — a vitrine da barbearia</h4><p>Posts representam apenas 1,2% das views. Consistência no feed constrói a vitrine da barbearia. Fotos de cortes, ambiente e equipe mostram o padrão do serviço para quem visita o perfil.</p></div></div>
+    <div class="rec-card"><div class="rec-num">3</div><div><h4>Horário certo pra alcançar mais gente</h4><p>O pico de audiência é às 15h. Publicar 1h antes garante que o algoritmo distribua o conteúdo no momento de maior atividade, maximizando o alcance inicial de cada publicação.</p></div></div>
+    <div class="rec-card"><div class="rec-num">4</div><div><h4>Bio com link direto — de visita pra cliente</h4><p>A conversão de perfil (15,7%) é boa. Aproveite: coloque link direto para WhatsApp ou sistema de agendamento na bio. Quem visita o perfil está a um clique de virar cliente.</p></div></div>
+    <div class="rec-card"><div class="rec-num">5</div><div><h4>Stories com CTA — da visualização pro agendamento</h4><p>98,7% das views estão nos Stories mas só 3,9% das interações vêm de fora. Enquetes, caixas de pergunta e sticker de link transformam visualização em agendamento direto.</p></div></div>
+    <div class="rec-card"><div class="rec-num">6</div><div><h4>Destaques organizados — quem chega encontra o que precisa</h4><p>Destaques de "Cortes", "Barba", "Preços" e "Depoimentos" transformam visitantes em clientes. Quem chega pelo Instagram precisa encontrar as informações sem precisar perguntar.</p></div></div>
+  </div>
+</div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="container">
+    <img src="logo-lumina.png" alt="Lumina Co.">
+    <div class="footer-info">Relatório produzido por <strong>Lumina Co.</strong> · @lumina_comunica · Março 2026</div>
+    <div class="footer-slogan">A gente acende o que você já tem.</div>
+  </div>
+</div>
+
+<script>
+Chart.defaults.color='#9B93B0';
+Chart.defaults.font.family='Inter';
+Chart.defaults.font.size=12;
+Chart.defaults.plugins.legend.labels.usePointStyle=true;
+Chart.defaults.plugins.legend.labels.pointStyle='circle';
+Chart.defaults.plugins.legend.labels.padding=16;
+
+function animateCounter(el){
+  const target=parseInt(el.dataset.target);
+  if(!target)return;
+  const duration=1800, start=performance.now();
+  function update(now){
+    const p=Math.min((now-start)/duration,1);
+    const eased=1-Math.pow(1-p,3);
+    el.textContent=Math.floor(eased*target).toLocaleString('pt-BR');
+    if(p<1)requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    const card=tab.closest('.card');
+    card.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const id=tab.dataset.tab;
+    card.querySelectorAll('.tab-content').forEach(tc=>tc.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  });
+});
+
+function toggleInsight(header){
+  const item=header.closest('.insight-item');
+  const wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.insight-item').forEach(i=>i.classList.remove('open'));
+  if(!wasOpen)item.classList.add('open');
+}
+
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      e.target.querySelectorAll('.counter').forEach(c=>animateCounter(c));
+    }
+  });
+},{threshold:0.08});
+document.querySelectorAll('.section').forEach(s=>obs.observe(s));
+
+const lp='#9B59B6', la='#F5A623', ll='#C8A8DC', sf='#1A1825';
+
+new Chart(document.getElementById('chartViewsFormat'),{type:'doughnut',data:{labels:['Stories','Posts','Reels'],datasets:[{data:[98.7,1.2,0.1],backgroundColor:[lp,la,ll],borderColor:sf,borderWidth:3,hoverOffset:8}]},options:{cutout:'68%',plugins:{legend:{position:'bottom'}}}});
+new Chart(document.getElementById('chartInterFormat'),{type:'doughnut',data:{labels:['Stories','Posts'],datasets:[{data:[98.7,1.3],backgroundColor:[lp,la],borderColor:sf,borderWidth:3,hoverOffset:8}]},options:{cutout:'68%',plugins:{legend:{position:'bottom'}}}});
+new Chart(document.getElementById('chartDiscViews'),{type:'doughnut',data:{labels:['Seguidores','Não seguidores'],datasets:[{data:[79.7,20.3],backgroundColor:[lp,la],borderColor:sf,borderWidth:3,hoverOffset:6}]},options:{cutout:'65%',plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('chartDiscInter'),{type:'doughnut',data:{labels:['Seguidores','Não seguidores'],datasets:[{data:[96.1,3.9],backgroundColor:[lp,la],borderColor:sf,borderWidth:3,hoverOffset:6}]},options:{cutout:'65%',plugins:{legend:{display:false}}}});
+
+const hv=[
+  Math.round((200+202+196+193+194+144+126)/7),
+  Math.round((362+357+359+360+360+326+303)/7),
+  Math.round((411+401+401+401+405+399+406)/7),
+  Math.round((395+393+392+390+404+403+414)/7),
+  Math.round((423+412+424+418+417+407+417)/7),
+  Math.round((425+429+429+429+419+409+413)/7),
+  Math.round((242+249+248+247+272+273+248)/7),
+  Math.round((71+64+73+72+90+102+66)/7)
+];
+const mh=Math.max(...hv);
+new Chart(document.getElementById('chartHorarios'),{type:'bar',data:{labels:['0h','3h','6h','9h','12h','15h','18h','21h'],datasets:[{data:hv,backgroundColor:hv.map(v=>v===mh?la:'rgba(155,89,182,0.35)'),borderRadius:6,borderSkipped:false}]},options:{plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(46,42,61,0.6)'}},x:{grid:{display:false}}}}});
+
+// Evolução mensal
+new Chart(document.getElementById('chartEvolucao'),{
+  type:'line',
+  data:{
+    labels:['Janeiro','Fevereiro','Março'],
+    datasets:[
+      {label:'Visualizações',data:[5100,6352,7592],borderColor:'#9B59B6',backgroundColor:'rgba(155,89,182,0.08)',pointBackgroundColor:'#9B59B6',pointRadius:5,pointHoverRadius:7,tension:0.4,fill:true,yAxisID:'y'},
+      {label:'Alcance',data:[510,620,775],borderColor:'#F5A623',backgroundColor:'rgba(245,166,35,0.06)',pointBackgroundColor:'#F5A623',pointRadius:5,pointHoverRadius:7,tension:0.4,fill:true,yAxisID:'y'},
+      {label:'Seguidores',data:[1180,1220,1244],borderColor:'#C8A8DC',backgroundColor:'rgba(200,168,220,0.06)',pointBackgroundColor:'#C8A8DC',pointRadius:5,pointHoverRadius:7,tension:0.4,fill:true,yAxisID:'y2'}
+    ]
+  },
+  options:{
+    interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false}},
+    scales:{
+      y:{position:'left',grid:{color:'rgba(46,42,61,0.5)'},ticks:{callback:v=>v.toLocaleString('pt-BR')}},
+      y2:{position:'right',grid:{display:false},ticks:{callback:v=>v.toLocaleString('pt-BR')}}
+    }
+  }
+});
+
+// Gênero donut
+new Chart(document.getElementById('chartGenero'),{type:'doughnut',data:{labels:['Homens','Mulheres'],datasets:[{data:[40.3,59.7],backgroundColor:[la,lp],borderColor:'#1A1825',borderWidth:3,hoverOffset:6}]},options:{cutout:'65%',plugins:{legend:{display:false}}}});
+
+// Animar barras de faixa etária ao entrar na tela
+const obsBarras = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.faixa-bar').forEach(bar=>{
+        bar.style.width = bar.dataset.width;
+      });
+      obsBarras.unobserve(e.target);
+    }
+  });
+},{threshold:0.2});
+const publicoSection = document.getElementById('publico');
+if(publicoSection) obsBarras.observe(publicoSection);
+</script>
+</body>
+</html>
