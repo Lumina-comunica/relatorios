@@ -214,6 +214,50 @@ body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); 
 
 @media (max-width:900px) { .kpi-row{grid-template-columns:repeat(2,1fr);} .grid-2,.rec-grid{grid-template-columns:1fr;} .cover h1{font-size:1.8em;} }
 @media (max-width:600px) { .kpi-row{grid-template-columns:1fr;} .cover{padding:32px 18px;} .container{padding:0 14px;} .topbar{padding:10px 16px;} }
+
+@media (max-width:768px) {
+  /* TOPBAR */
+  .topbar { padding:10px 16px; }
+  .topbar-client { display:none; }
+  .topbar-logo, .topbar-client-logo { height:28px; }
+
+  /* CAPA */
+  .cover { padding:32px 20px; }
+  .cover-inner { flex-direction:column; align-items:center; text-align:center; }
+  .cover-logo-wrap { display:none; }
+  .cover h1 { font-size:1.6em; }
+
+  /* KPIs */
+  .kpi-row { grid-template-columns:repeat(2,1fr); }
+
+  /* GRÁFICOS */
+  .grid-2 { grid-template-columns:1fr; }
+
+  /* PÚBLICO */
+  .publico-grid { grid-template-columns:1fr; }
+
+  /* RECOMENDAÇÕES */
+  .rec-grid { grid-template-columns:1fr; }
+
+  /* HEATMAP */
+  .horario-grid { font-size:0.6em; }
+  .horario-grid td, .horario-grid th { padding:6px 2px; }
+
+  /* TABELA DE CONTEÚDOS */
+  .content-table th:last-child, .content-table td:last-child { display:none; }
+  .content-table td { font-size:0.76em; }
+
+  /* CONTAINER */
+  .container { padding:0 12px; }
+
+  /* EVOLUÇÃO MENSAL */
+  #evolucao canvas { max-height:200px; }
+}
+
+@media (max-width:480px) {
+  /* KPIs — 1 coluna em telas muito pequenas */
+  .kpi-row { grid-template-columns:1fr; }
+}
 </style>
 </head>
 <body>
